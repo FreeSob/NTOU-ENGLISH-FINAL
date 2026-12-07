@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航海英文專業詞彙隨機測驗系統（Unit 3 &amp; Unit 4）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #eef2f6;
+            color: #0b2545;
+        }
+
+        .nautical-header {
+            background: linear-gradient(135deg, #0b2545 0%, #134074 100%);
+        }
+
+        .compass-bg {
+            background-image: radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.14) 0%, transparent 45%),
+                              radial-gradient(circle at 10% 90%, rgba(11, 37, 69, 0.06) 0%, transparent 40%);
+        }
+
+        .mask-blur {
+            color: transparent !important;
+            background-color: #cbd5e1;
+            border-radius: 6px;
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mask-blur:hover,
+        .mask-blur.revealed {
+            color: inherit !important;
+            background-color: transparent;
+        }
+
+        .hint-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            letter-spacing: 0.08em;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col compass-bg">
+
+    <!-- Toast Notification (replaces alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#0b2545] text-white px-4 py-3 rounded-xl shadow-xl border border-sky-400/40 text-sm font-medium transition-all duration-300">
+        <span id="toastMsg"></span>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="nautical-header text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-300/40 flex items-center justify-center shrink-0">
+                    <!-- Inline Nautical Compass SVG -->
+                    <svg class="w-7 h-7 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.25"></polygon>
+                        <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight">航海英文專業詞彙隨機測驗系統</h1>
+                    <p class="text-xs text-sky-200/90 mt-0.5">Unit 3 船上人員組成與職責 &amp; Unit 4 船舶航行與定位｜完整 166 詞</p>
+                </div>
+            </div>
+
+            <!-- Two Main Tabs -->
+            <nav class="flex items-center gap-2 bg-[#0b2545]/60 p-1 rounded-xl border border-white/15 self-start md:self-auto">
+                <button id="tabQuizBtn" onclick="switchTab('quiz')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#0284c7] text-white shadow transition">
+                    隨機填空測驗 (Quiz Mode)
+                </button>
+                <button id="tabGlossaryBtn" onclick="switchTab('glossary')" class="px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-white/10 transition">
+                    中英專業詞彙總表 (Full Glossary)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: QUIZ MODE -->
+        <!-- ========================================================= -->
+        <section id="quizSection" class="space-y-5">
+
+            <!-- Controls & Live Stats Bar -->
+            <div class="bg-[#f8fafc] rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <!-- Scope Filter -->
+                    <div class="md:col-span-6">
+                        <label for="quizScope" class="block text-xs font-bold text-[#134074] uppercase tracking-wider mb-1.5">測驗範圍 (Quiz Scope)</label>
+                        <select id="quizScope" onchange="startNewRound()" class="w-full bg-white border border-slate-300 focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b2545]">
+                            <option value="all">全部題庫隨機出題 (Unit 3 + Unit 4，共 166 題)</option>
+                            <option value="Unit 3">僅 Unit 3：船上人員組成與職責 (共 98 題)</option>
+                            <option value="Unit 4">僅 Unit 4：船舶航行與定位 (共 68 題)</option>
+                            <option value="wrong">📌 錯題複習本 (Wrong Book)</option>
+                            <optgroup label="── Unit 3 主題子分類 ──">
+                                <option value="cat:Ship Departments 船上部門">Ship Departments 船上部門</option>
+                                <option value="cat:Captain / Master & Legal Terms 船長與海事法規詞彙">Captain / Master &amp; Legal Terms 船長與海事法規詞彙</option>
+                                <option value="cat:Deck Department - Chief Officer 大副與甲板業務">Deck Department - Chief Officer 大副與甲板業務</option>
+                                <option value="cat:Deck Department - Second Officer & Passage Planning 二副與航次計畫">Deck Department - Second Officer &amp; Passage Planning 二副與航次計畫</option>
+                                <option value="cat:Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員">Deck Department - Third Officer, Radio &amp; Deck Ratings 三副、電信與甲板乙級船員</option>
+                                <option value="cat:Engine Department & Sounding 輪機部人員與測深作業">Engine Department &amp; Sounding 輪機部人員與測深作業</option>
+                                <option value="cat:Catering Department 事務部">Catering Department 事務部</option>
+                            </optgroup>
+                            <optgroup label="── Unit 4 主題子分類 ──">
+                                <option value="cat:Navigation Instruments - Compasses 航海儀器與羅經">Navigation Instruments - Compasses 航海儀器與羅經</option>
+                                <option value="cat:Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀">Navigation Instruments - Radar, ARPA, Steering &amp; Sensors 雷達、操舵與電子航儀</option>
+                                <option value="cat:Route Planning & Ocean Navigation 航路計畫與大洋航行">Route Planning &amp; Ocean Navigation 航路計畫與大洋航行</option>
+                                <option value="cat:Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海">Position Finding, Coastal &amp; Celestial Navigation 基本定位、沿岸與天文航海</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Round Length -->
+                    <div class="md:col-span-3">
+                        <label for="quizCount" class="block text-xs font-bold text-[#134074] uppercase tracking-wider mb-1.5">每輪題數 (Questions)</label>
+                        <select id="quizCount" onchange="startNewRound()" class="w-full bg-white border border-slate-300 focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/20 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b2545]">
+                            <option value="10">10 題</option>
+                            <option value="20" selected>20 題</option>
+                            <option value="50">50 題</option>
+                            <option value="all">全部題目</option>
+                        </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="md:col-span-3 flex gap-2">
+                        <button onclick="startNewRound()" class="flex-1 bg-[#134074] hover:bg-[#0b2545] text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
+                            🔄 重新洗牌
+                        </button>
+                        <button onclick="clearWrongBook()" title="清空錯題本" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold text-sm px-3 py-2.5 rounded-xl transition">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Metrics Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200/80">
+                    <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">目前進度</span>
+                        <span id="statProgress" class="text-sm sm:text-base font-bold text-[#0b2545]">0 / 0</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">答對率</span>
+                        <span id="statAccuracy" class="text-sm sm:text-base font-bold text-[#0284c7]">0%</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">連勝 Streak</span>
+                        <span id="statStreak" class="text-sm sm:text-base font-bold text-amber-600">🔥 0</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">錯題本累計</span>
+                        <span id="statWrongCount" class="text-sm sm:text-base font-bold text-rose-600">0 題</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Question Card -->
+            <div id="quizCard" class="bg-[#f8fafc] rounded-2xl shadow-md border border-slate-200 p-5 sm:p-8 space-y-5">
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="h-full bg-gradient-to-r from-[#134074] to-[#0284c7] transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Badges -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="qUnitBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#0b2545] text-white">Unit 3</span>
+                        <span id="qCatBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-[#134074] border border-sky-200">Category</span>
+                    </div>
+                    <span id="qIdBadge" class="text-xs font-mono text-slate-400">#001</span>
+                </div>
+
+                <!-- English Explanation / Definition -->
+                <div class="bg-white rounded-2xl border-l-4 border-[#0284c7] border-y border-r border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#0284c7] mb-2">English Explanation / Definition</div>
+                    <p id="qDefText" class="text-base sm:text-xl font-medium text-[#0b2545] leading-relaxed">
+                        Loading question...
+                    </p>
+                </div>
+
+                <!-- Staged Hints Buttons -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="showHint1()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-sky-50 text-[#134074] border border-slate-300 transition">
+                            💡 提示 1（字首與長度）
+                        </button>
+                        <button onclick="showHint2()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-amber-50 text-amber-700 border border-slate-300 transition">
+                            🈯 提示 2（中文名稱）
+                        </button>
+                        <button id="revealBtn" onclick="revealAnswer()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+                            🏳️ 不知道 / 顯示答案
+                        </button>
+                    </div>
+                    <span class="text-xs text-slate-500 hidden sm:inline">按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Enter</kbd> 送出答案／下一題</span>
+                </div>
+
+                <!-- Hints Box -->
+                <div id="hintsBox" class="hidden bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-2 text-sm">
+                    <div id="hint1Row" class="hidden">
+                        <span class="text-xs font-bold text-slate-500 mr-2">字首與長度：</span>
+                        <span id="hint1Text" class="hint-mono font-bold text-[#134074] text-base"></span>
+                    </div>
+                    <div id="hint2Row" class="hidden">
+                        <span class="text-xs font-bold text-slate-500 mr-2">中文名稱：</span>
+                        <span id="hint2Text" class="font-bold text-amber-700 text-base"></span>
+                    </div>
+                </div>
+
+                <!-- Answer Input Form -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input
+                        type="text"
+                        id="answerInput"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="請輸入英文專業詞彙或常用縮寫 (例如: Chief Officer 或 C/O)..."
+                        class="flex-1 bg-white border-2 border-slate-300 focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/20 rounded-xl px-4 py-3.5 text-base font-medium text-[#0b2545] placeholder-slate-400 transition"
+                    />
+                    <button id="submitBtn" onclick="handleSubmitOrNext()" class="bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold px-7 py-3.5 rounded-xl text-base transition shadow-sm shrink-0">
+                        提交答案
+                    </button>
+                </div>
+
+                <!-- Immediate Feedback Panel -->
+                <div id="feedbackBox" class="hidden rounded-xl p-5 border-2 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div id="fbStatus" class="text-base font-extrabold"></div>
+                            <div class="text-sm text-slate-700">
+                                <span class="font-semibold text-slate-500">標準英文：</span>
+                                <span id="fbEn" class="font-bold text-[#0b2545] text-base"></span>
+                                <span id="fbAliases" class="text-xs text-slate-500 ml-1.5"></span>
+                            </div>
+                            <div class="text-sm text-slate-700">
+                                <span class="font-semibold text-slate-500">中文名稱：</span>
+                                <span id="fbZh" class="font-bold text-[#134074]"></span>
+                            </div>
+                        </div>
+                        <button onclick="nextQuestion()" class="bg-[#0b2545] hover:bg-[#134074] text-white font-bold px-6 py-3 rounded-xl text-sm transition shrink-0">
+                            下一題 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty Wrong Book State -->
+            <div id="emptyWrongState" class="hidden bg-[#f8fafc] rounded-2xl shadow-sm border border-slate-200 p-10 text-center space-y-3">
+                <div class="text-4xl">🎉</div>
+                <h2 class="text-lg font-bold text-[#0b2545]">目前錯題複習本是空的！</h2>
+                <p class="text-sm text-slate-500">您目前沒有尚未解決的錯題。請切換其他單元繼續練習。</p>
+                <button onclick="document.getElementById('quizScope').value='all'; startNewRound();" class="mt-2 bg-[#0284c7] hover:bg-[#0369a1] text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">
+                    回到全部題庫測驗
+                </button>
+            </div>
+
+            <!-- End-of-Round Summary Panel -->
+            <div id="summaryCard" class="hidden bg-[#f8fafc] rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#0284c7]">Round Complete</span>
+                        <h2 class="text-2xl font-extrabold text-[#0b2545] mt-1">本輪測驗完成！</h2>
+                        <p id="summarySub" class="text-sm text-slate-600 mt-1"></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="retryWrongBtn" onclick="retryRoundWrongs()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition shadow-sm">
+                            ⚡ 一鍵重測本輪錯題
+                        </button>
+                        <button onclick="startNewRound()" class="bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold text-sm px-5 py-2.5 rounded-xl transition shadow-sm">
+                            🔄 開始新一輪隨機測驗
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white rounded-xl p-4 border border-slate-200 text-center">
+                        <div class="text-xs font-semibold text-slate-500">總題數</div>
+                        <div id="sumTotal" class="text-2xl font-extrabold text-[#0b2545] mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200 text-center">
+                        <div class="text-xs font-semibold text-emerald-700">答對題數</div>
+                        <div id="sumCorrect" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+                    </div>
+                    <div class="bg-sky-50 rounded-xl p-4 border border-sky-200 text-center">
+                        <div class="text-xs font-semibold text-[#134074]">本輪正確率</div>
+                        <div id="sumAcc" class="text-2xl font-extrabold text-[#0284c7] mt-1">0%</div>
+                    </div>
+                </div>
+
+                <!-- Review List -->
+                <div>
+                    <h3 class="text-sm font-bold text-[#134074] mb-3">完整作答回顧清單</h3>
+                    <div id="summaryList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: FULL GLOSSARY MODE -->
+        <!-- ========================================================= -->
+        <section id="glossarySection" class="hidden space-y-4">
+
+            <!-- Glossary Toolbar -->
+            <div class="bg-[#f8fafc] rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-5">
+                        <input
+                            type="text"
+                            id="glossarySearch"
+                            oninput="renderGlossary()"
+                            placeholder="🔍 即時搜尋英文、縮寫、中文名稱或英文定義..."
+                            class="w-full bg-white border border-slate-300 focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/20 rounded-xl px-4 py-2.5 text-sm text-[#0b2545]"
+                        />
+                    </div>
+                    <div class="md:col-span-4">
+                        <select id="glossaryFilter" onchange="renderGlossary()" class="w-full bg-white border border-slate-300 focus:border-[#0284c7] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b2545]">
+                            <option value="all">全部單元與分類 (166 詞)</option>
+                            <option value="Unit 3">Unit 3：船上人員組成與職責 (98 詞)</option>
+                            <option value="Unit 4">Unit 4：船舶航行與定位 (68 詞)</option>
+                            <optgroup label="── Unit 3 主題子分類 ──">
+                                <option value="cat:Ship Departments 船上部門">Ship Departments 船上部門</option>
+                                <option value="cat:Captain / Master & Legal Terms 船長與海事法規詞彙">Captain / Master &amp; Legal Terms 船長與海事法規詞彙</option>
+                                <option value="cat:Deck Department - Chief Officer 大副與甲板業務">Deck Department - Chief Officer 大副與甲板業務</option>
+                                <option value="cat:Deck Department - Second Officer & Passage Planning 二副與航次計畫">Deck Department - Second Officer &amp; Passage Planning 二副與航次計畫</option>
+                                <option value="cat:Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員">Deck Department - Third Officer, Radio &amp; Deck Ratings 三副、電信與甲板乙級船員</option>
+                                <option value="cat:Engine Department & Sounding 輪機部人員與測深作業">Engine Department &amp; Sounding 輪機部人員與測深作業</option>
+                                <option value="cat:Catering Department 事務部">Catering Department 事務部</option>
+                            </optgroup>
+                            <optgroup label="── Unit 4 主題子分類 ──">
+                                <option value="cat:Navigation Instruments - Compasses 航海儀器與羅經">Navigation Instruments - Compasses 航海儀器與羅經</option>
+                                <option value="cat:Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀">Navigation Instruments - Radar, ARPA, Steering &amp; Sensors 雷達、操舵與電子航儀</option>
+                                <option value="cat:Route Planning & Ocean Navigation 航路計畫與大洋航行">Route Planning &amp; Ocean Navigation 航路計畫與大洋航行</option>
+                                <option value="cat:Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海">Position Finding, Coastal &amp; Celestial Navigation 基本定位、沿岸與天文航海</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3 flex gap-2">
+                        <button onclick="exportCSV()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
+                            📥 匯出 CSV (Excel)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Masking Toggles & Count -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-medium text-[#134074]">
+                            <input type="checkbox" id="maskEnToggle" onchange="renderGlossary()" class="w-4 h-4 rounded text-[#0284c7] focus:ring-sky-500">
+                            <span>🙈 遮蔽英文考自己（滑鼠移上或點擊顯示）</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-medium text-[#134074]">
+                            <input type="checkbox" id="maskZhToggle" onchange="renderGlossary()" class="w-4 h-4 rounded text-[#0284c7] focus:ring-sky-500">
+                            <span>🙈 遮蔽中文考自己</span>
+                        </label>
+                    </div>
+                    <span id="glossaryCount" class="text-xs font-bold text-slate-500">顯示 166 / 166 筆詞彙</span>
+                </div>
+            </div>
+
+            <!-- Glossary Table -->
+            <div class="bg-[#f8fafc] rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#0b2545] text-white text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-3 w-14 text-center">#</th>
+                                <th class="py-3.5 px-3 w-36">單元 / 分類</th>
+                                <th class="py-3.5 px-3 w-52">英文詞彙 &amp; 縮寫</th>
+                                <th class="py-3.5 px-3 w-44">中文名稱</th>
+                                <th class="py-3.5 px-3">英文定義 (English Definition)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="glossaryBody" class="divide-y divide-slate-200 bg-white">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-200/80 bg-white/60">
+        航海英文專業詞彙隨機測驗系統 • Unit 3 &amp; Unit 4 完整 166 詞 • 離線單頁版
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. COMPLETE 166-ITEM VOCABULARY DATABASE (Unit 3 & Unit 4 - Unabridged)
+        // =========================================================================
+        const VOCAB_DB = [
+            // ================= UNIT 3: Ship Departments 船上部門 =================
+            { id: 1, unit: "Unit 3", category: "Ship Departments 船上部門", en: "Deck Department", aliases: [], zh: "甲板部（艙面部門）", def: "The shipboard department headed by the Chief Officer, responsible for navigation, cargo operations, deck maintenance, ship security, and safety drills." },
+            { id: 2, unit: "Unit 3", category: "Ship Departments 船上部門", en: "Radio Department", aliases: [], zh: "無線電部（電信部）", def: "The shipboard department traditionally staffed by a radio officer to monitor communications; today its GMDSS duties are handled by trained deck officers." },
+            { id: 3, unit: "Unit 3", category: "Ship Departments 船上部門", en: "Engine Department", aliases: [], zh: "輪機部", def: "The shipboard department headed by the Chief Engineer, responsible for the smooth operation, maintenance, and repair of the ship's propulsion and machinery systems." },
+            { id: 4, unit: "Unit 3", category: "Ship Departments 船上部門", en: "Catering Department", aliases: [], zh: "事務部（餐勤部）", def: "The shipboard department, normally with two members (chief cook and mess boy), that deals with food preparation and cabin/room-making onboard." },
+
+            // ================= UNIT 3: Captain / Master & Legal Terms 船長與海事法規詞彙 =================
+            { id: 5, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Master", aliases: ["Captain", "Master / Captain"], zh: "船長", def: "The person in command of a merchant ship at all times who holds supreme authority under international law and is responsible for the safety of the ship, persons, and cargo onboard." },
+            { id: 6, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Shipowner", aliases: ["Owner", "Owners"], zh: "船東", def: "The party who owns the vessel and whose commercial and legal interests the Master represents onboard." },
+            { id: 7, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Shipper", aliases: ["Shippers"], zh: "託運人（發貨人）", def: "The person or company that consigns or sends goods to be transported by sea on a ship." },
+            { id: 8, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Consignee", aliases: ["Consignees"], zh: "受貨人（收貨人）", def: "The party designated to receive the cargo or goods carried by a ship at the port of destination." },
+            { id: 9, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Charterer", aliases: ["Charterers"], zh: "傭船人（租船人）", def: "A person or company that hires or charters a vessel for transporting cargo; the Master represents and reports to them as required." },
+            { id: 10, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Seaworthiness", aliases: [], zh: "適航性", def: "The fitness of a vessel in hull, machinery, equipment, and crew to safely undertake a voyage in compliance with international, flag state, port state, and classification society rules." },
+            { id: 11, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Flag State", aliases: ["Flag States"], zh: "船旗國", def: "The country where a merchant vessel is registered and licensed, whose laws and regulations govern the ship." },
+            { id: 12, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Port State", aliases: ["Port States"], zh: "港口國", def: "The country whose port a foreign ship visits, enforcing local and international maritime safety and pollution rules." },
+            { id: 13, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Classification Society", aliases: ["Classification Societies"], zh: "船級社（驗船協會）", def: "A non-governmental organization that establishes and verifies technical standards for the construction and maintenance of ships to ensure seaworthiness." },
+            { id: 14, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "SOLAS", aliases: ["International Convention for the Safety of Life at Sea"], zh: "海上人命安全國際公約", def: "The primary international maritime treaty establishing minimum safety standards for the construction, equipment, navigation, voyage planning, and operation of merchant ships." },
+            { id: 15, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "MARPOL", aliases: ["International Convention for the Prevention of Pollution from Ships"], zh: "防止船舶污染國際公約", def: "The main international convention covering prevention of pollution of the marine environment by ships from operational or accidental causes (oil, garbage, etc.)." },
+            { id: 16, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "STCW", aliases: ["Standards of Training, Certification and Watchkeeping"], zh: "航海人員訓練、發證及航行當值標準國際公約", def: "The international convention setting minimum qualification, training, certification, and watchkeeping standards for masters, officers, and crew on seagoing ships." },
+            { id: 17, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Maritime Labour Convention", aliases: ["MLC", "Maritime Labor Convention"], zh: "海事勞工公約", def: "An international convention establishing comprehensive rights and minimum working and living standards for seafarers worldwide." },
+            { id: 18, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Slop Chest", aliases: [], zh: "船員日用品庫（船上販賣部）", def: "A stock of personal supplies, clothing, and necessities carried onboard for sale to the crew, accounted for by the Master." },
+            { id: 19, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Provisions", aliases: [], zh: "伙食（糧秣補給品）", def: "Foodstuffs and essential consumable supplies carried onboard for the crew and passengers, controlled and accounted for by the Master." },
+            { id: 20, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Watchkeeping", aliases: ["Watch keeping"], zh: "當值（值更）", def: "The continuous scheduled operational duty of maintaining a safe watch on the navigation bridge, cargo deck, or engine room." },
+            { id: 21, unit: "Unit 3", category: "Captain / Master & Legal Terms 船長與海事法規詞彙", en: "Quality and Safety Committee", aliases: ["Safety Committee"], zh: "品質與安全委員會", def: "An onboard committee headed by the Master and including department heads that holds regular meetings to review safety, quality guidelines, and pollution prevention." },
+
+            // ================= UNIT 3: Deck Department - Chief Officer 大副與甲板業務 =================
+            { id: 22, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Chief Officer", aliases: ["C/O", "Chief Mate"], zh: "大副", def: "The head of the deck department and the Master's deputy (second-in-command), responsible for cargo operations, ballast management, deck maintenance, ship security, drills, and keeping the 0400-0800 and 1600-2000 watches." },
+            { id: 23, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Cargo Stowage", aliases: ["Stowage"], zh: "貨物積載", def: "The proper arrangement, placement, and securing of cargo in holds or on deck to maintain vessel stability and prevent damage." },
+            { id: 24, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Cargo Worthiness", aliases: ["Cargoworthiness"], zh: "適貨性", def: "The condition of a ship's cargo holds and containment spaces being clean, dry, and properly prepared to safely receive and carry cargo prior to loading." },
+            { id: 25, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Stevedore", aliases: ["Stevedores"], zh: "碼頭裝卸工（裝卸業者）", def: "Shore-based dockworkers or contractors employed to load and discharge cargo on and off ships in port." },
+            { id: 26, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Ballast Water", aliases: [], zh: "壓艙水", def: "Seawater pumped into or out of a ship's ballast tanks to maintain adequate draft, trim, stability, and hull stresses within safe limits." },
+            { id: 27, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Ballast Water Management Officer", aliases: ["BWMO"], zh: "壓艙水管理官", def: "The appointed role held by the Chief Officer responsible for conducting ballasting/de-ballasting operations and maintaining records per the Ballast Water Management Plan." },
+            { id: 28, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Ballasting and De-ballasting", aliases: ["Ballasting", "De-ballasting", "Ballast Operation"], zh: "壓載與排載作業", def: "The controlled process of taking in ballast water when discharging cargo and discharging ballast water when loading cargo to keep stresses and stability within limits." },
+            { id: 29, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Trim", aliases: [], zh: "俯仰差（縱傾）", def: "The longitudinal inclination of a ship, measured by the difference between forward draft and aft draft, adjusted via cargo and ballast distribution." },
+            { id: 30, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Ship Security Officer", aliases: ["SSO"], zh: "船舶保全官", def: "The onboard officer (typically the Chief Officer) responsible for implementing the Ship Security Plan, preventing unauthorized access, and coordinating searches for stowaways and drugs." },
+            { id: 31, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Safety Officer", aliases: [], zh: "安全官", def: "An officer designated by the Master (often the Chief Officer) responsible for onboard occupational safety, inspections, and compliance with safety procedures." },
+            { id: 32, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Stowaway", aliases: ["Stowaways"], zh: "偷渡客", def: "An unauthorized person who conceals themselves aboard a vessel to travel illegally without payment; the Chief Officer coordinates shipboard searches to detect them." },
+            { id: 33, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Oil Record Book", aliases: ["ORB"], zh: "油料紀錄簿", def: "A mandatory official book maintained on ships (and by the Chief Officer on oil tankers) to record all oil cargo, ballasting, and oil-residue disposal operations." },
+            { id: 34, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Garbage Management Plan", aliases: ["GMP"], zh: "垃圾管理計畫", def: "A written shipboard plan detailing procedures for minimizing, collecting, storing, processing, and disposing of ship-generated garbage under MARPOL." },
+            { id: 35, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Lifesaving Appliances", aliases: ["LSA", "Life-saving Appliances"], zh: "救生設備", def: "Essential survival equipment onboard such as lifeboats, liferafts, immersion suits, lifejackets, and lifebuoys maintained in ready order for emergencies." },
+            { id: 36, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Firefighting Appliances", aliases: ["FFA", "Fire-fighting Appliances", "Fire-fighting Installations"], zh: "消防設備", def: "Fixed and portable fire-suppression installations onboard, such as CO2 systems, fire hoses, hydrants, and extinguishers, used to combat shipboard fires." },
+            { id: 37, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Hatch Cover", aliases: ["Hatch Covers"], zh: "艙口蓋", def: "Heavy steel covers fitted over cargo hold openings on deck to ensure weathertightness and prevent water ingress into the hull." },
+            { id: 38, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Derrick", aliases: ["Derricks"], zh: "吊桿", def: "A shipboard boom and rigging lifting device mounted on deck for loading and unloading cargo." },
+            { id: 39, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Planned Maintenance System", aliases: ["PMS"], zh: "計畫性保養系統", def: "A structured onboard program used to schedule, execute, track, and document routine preventative maintenance of hull, deck, and machinery equipment." },
+            { id: 40, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Deck Logbook", aliases: ["Deck Log"], zh: "航海日誌（甲板日誌）", def: "The official daily shipboard record detailing navigation, weather, cargo operations, drills, and deck maintenance, kept under the Chief Officer's supervision." },
+            { id: 41, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Requisition", aliases: ["Requisitions"], zh: "申購單（物料請購單）", def: "A formal written order prepared by ship's officers to request delivery of deck stores, spare parts, paints, or nautical publications." },
+            { id: 42, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Standing Orders", aliases: ["Night Orders", "Standing / Night Orders"], zh: "常規命令（夜航命令）", def: "Written operational instructions issued by the Master or Chief Officer guiding watchkeeping officers on routine, cargo, or night navigation precautions." },
+            { id: 43, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Supernumerary", aliases: ["Supernumeraries"], zh: "編制外隨船人員", def: "Persons onboard a vessel who are not regular crew members (such as riding technicians or family members) and must receive safety familiarization upon joining." },
+            { id: 44, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Deck Cadet", aliases: ["Deck Cadets"], zh: "甲板實習生", def: "An apprentice deck officer serving onboard to gain practical sea training and experience under the Chief Officer's guidance." },
+            { id: 45, unit: "Unit 3", category: "Deck Department - Chief Officer 大副與甲板業務", en: "Void Space", aliases: ["Void Spaces"], zh: "空艙（空隔艙）", def: "An enclosed empty space within a ship's hull structure not used for cargo, fuel, or ballast, inspected and maintained by the deck department." },
+
+            // ================= UNIT 3: Deck Department - Second Officer & Passage Planning =================
+            { id: 46, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Second Officer", aliases: ["2/O", "Second Mate"], zh: "二副", def: "The deck officer in charge of navigational duties, passage planning, charts, publications, and onboard medical care; keeps the 0000-0400 and 1200-1600 watches at sea." },
+            { id: 47, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Medical Officer", aliases: [], zh: "船上醫務官", def: "A secondary role performed by the Second Officer responsible for maintaining the medical locker, dispensing medicines, providing first aid, and keeping the medical log." },
+            { id: 48, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Medical Locker", aliases: [], zh: "船上藥櫃（醫藥櫃）", def: "The onboard storage cabinet for medicines and first-aid supplies, maintained by the Second Officer in accordance with flag state regulations." },
+            { id: 49, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Passage Plan", aliases: ["Voyage Plan", "Passage Planning", "Voyage Planning"], zh: "航次計畫（航路計畫）", def: "A comprehensive berth-to-berth guide developed by the Second Officer and approved by the Master to establish the most favorable route and identify potential hazards." },
+            { id: 50, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Appraisal", aliases: [], zh: "評估階段（航次計畫第一階段）", def: "The first stage of passage planning: gathering all relevant information from nautical charts and publications, ascertaining risks, and assessing critical areas." },
+            { id: 51, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Planning", aliases: [], zh: "計畫階段（航次計畫第二階段）", def: "The second stage of passage planning: laying out the intended courses on charts of suitable scale and marking no-go areas, safety margins, wheel over points, and contingencies." },
+            { id: 52, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Execution", aliases: [], zh: "執行階段（航次計畫第三階段）", def: "The third stage of passage planning: carrying out the planned voyage while accounting for actual weather, tides, traffic density, and engine status." },
+            { id: 53, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Monitoring", aliases: [], zh: "監控階段（航次計畫第四階段）", def: "The fourth stage of passage planning: continuously verifying the vessel's safe progress along the planned track using visual, radar, and echo sounder checks." },
+            { id: 54, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "No-Go Area", aliases: ["No-Go Areas"], zh: "禁航區（不可進入水域）", def: "Dangerous or excessively shallow water areas highlighted on a chart during passage planning that a vessel must stay clear of." },
+            { id: 55, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Clearing Line", aliases: ["Clearing Bearing", "Clearing Line and Bearings"], zh: "避險線（避險方位）", def: "A plotted reference line or bearing from a conspicuous charted object drawn to ensure a vessel stays safely away from shoals, wrecks, or submerged dangers." },
+            { id: 56, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Leading Line", aliases: ["Leading Lines"], zh: "導標線（引導線）", def: "A charted line formed by aligning two conspicuous marks in transit to guide a vessel safely along a narrow channel or harbour entrance." },
+            { id: 57, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Chart Catalogue", aliases: ["Chart Catalog"], zh: "海圖目錄", def: "An official index publication used to identify and order all nautical charts and publications required for an intended voyage." },
+            { id: 58, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Admiralty Sailing Directions", aliases: ["Sailing Directions", "Pilot Books"], zh: "英國海軍部航行指南（航路指南）", def: "Official nautical publications containing detailed descriptions of coastlines, ports, pilotage, currents, and local hazards used in passage planning." },
+            { id: 59, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Admiralty List of Lights and Fog Signals", aliases: ["List of Lights", "ALLFS"], zh: "燈塔與霧號表", def: "An official reference publication detailing the location, range, and light/sound characteristics of lighthouses, beacons, and fog signals." },
+            { id: 60, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Admiralty List of Radio Signals", aliases: ["ALRS", "List of Radio Signals"], zh: "無線電信號表", def: "An official publication providing information on maritime radio stations, VTS, pilot services, weather broadcasts, and GMDSS communications." },
+            { id: 61, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Tide Tables", aliases: ["Tide Table"], zh: "潮汐表", def: "Official tables providing predicted times and heights of high and low tides at standard and secondary ports." },
+            { id: 62, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Tidal Stream Atlas", aliases: [], zh: "潮流圖集", def: "A series of charts showing the direction and rate of tidal streams at hourly intervals before and after high water." },
+            { id: 63, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Notices to Mariners", aliases: ["NTM", "Notice to Mariners"], zh: "航船布告", def: "Official periodic bulletins issued by hydrographic authorities to correct and update nautical charts and publications with the latest safety information." },
+            { id: 64, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Admiralty Distance Tables", aliases: ["Distance Tables"], zh: "航程距離表", def: "Reference tables giving the shortest navigable sea distances in nautical miles between major ports worldwide." },
+            { id: 65, unit: "Unit 3", category: "Deck Department - Second Officer & Passage Planning 二副與航次計畫", en: "Navigational Warnings", aliases: ["Radio Navigation Warnings"], zh: "航行警告", def: "Urgent radio or text warnings broadcast to mariners concerning immediate maritime hazards such as drifting mines, unlit buoys, or offshore operations." },
+
+            // ================= UNIT 3: Third Officer, Radio & Deck Ratings =================
+            { id: 66, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Third Officer", aliases: ["3/O", "Third Mate"], zh: "三副", def: "The first stepping stone as a licensed deck watch officer, keeping 0800-1200 and 2000-0000 watches at sea, responsible for maintaining LSA, portable FFA, flags/shapes, port papers, and bonded stores." },
+            { id: 67, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Bonded Store", aliases: ["Bond Store", "Bonded Stores"], zh: "保稅庫（關稅封存庫）", def: "A sealed onboard storeroom holding duty-free items (such as alcohol and tobacco) inventoried and managed by the Third Officer." },
+            { id: 68, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Port Papers", aliases: ["Port Documents"], zh: "進出口港文件", def: "Official arrival, departure, customs, and immigration documents prepared by the Third Officer for the Master's use in port." },
+            { id: 69, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Radio Officer", aliases: [], zh: "報務員（無線電員）", def: "A traditional shipboard officer responsible for operating radio equipment and monitoring communications prior to the implementation of GMDSS." },
+            { id: 70, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Boatswain", aliases: ["BOSUN", "Bosun"], zh: "水手長", def: "The Chief Petty Officer of the deck department who supervises deck ratings, carries out daily deck maintenance, operates the windlass during berthing, and possesses thorough knowledge of knots, bends, and splices." },
+            { id: 71, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Chief Petty Officer", aliases: ["CPO"], zh: "資深領班（甲板水手長／輪機機匠長級別）", def: "The highest-ranking non-officer supervisory rating in a ship's department (Boatswain in the deck department; No. 1 Oiler in the engine department)." },
+            { id: 72, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Ratings", aliases: ["Rating"], zh: "乙級船員（普通船員）", def: "Unlicensed skilled and semi-skilled crew members (such as ABs, OSs, oilers, fitters, and wipers) who perform hands-on operational and maintenance tasks under officers and petty officers." },
+            { id: 73, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Carpenter", aliases: [], zh: "木匠", def: "A deck petty officer/rating who assists the boatswain in operating the windlass or mooring winches during berthing and unberthing." },
+            { id: 74, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Able Seaman", aliases: ["AB", "Able-Bodied Seaman"], zh: "幹練水手（一等水手）", def: "A deck rating with over two years of sea experience who has passed required examinations; performs helm duty, watchstanding, gangway guard, mooring, cargo assistance, and emergency duties." },
+            { id: 75, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Ordinary Seaman", aliases: ["OS"], zh: "普通水手（二等水手）", def: "An entry-level deck rating with less sea experience assigned routine deck jobs including cleaning, painting, assisting on deck, standing guard, and taking helm duty when required." },
+            { id: 76, unit: "Unit 3", category: "Deck Department - Third Officer, Radio & Deck Ratings 三副、電信與甲板乙級船員", en: "Helm", aliases: [], zh: "舵輪（操舵崗位）", def: "The ship's steering wheel or station where a qualified seaman steers the vessel along the ordered course." },
+
+            // ================= UNIT 3: Engine Department & Sounding =================
+            { id: 77, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Chief Engineer", aliases: ["C/E"], zh: "輪機長", def: "The head of the engine department, on duty 24/7, responsible for smooth engine performance, emergency response, and all records/reports of fuel, spare parts, and engines." },
+            { id: 78, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "First Engineer", aliases: ["1/E", "First Assistant Engineer"], zh: "大管輪", def: "The management-level engine officer accountable to the Chief Engineer, primarily in charge of the main engine and boiler, supervising all engine room machinery systems, and planning overall maintenance." },
+            { id: 79, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Second Engineer", aliases: ["2/E", "Second Assistant Engineer"], zh: "二管輪", def: "The engine officer in charge of all auxiliary engines and machinery (such as generators, steering gears, refrigerators, and pumps) along with daily watchkeeping." },
+            { id: 80, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Third Engineer", aliases: ["3/E", "Third Assistant Engineer"], zh: "三管輪", def: "The most junior engine officer, responsible for watchkeeping, purifier/compressor/pump spares, bunkering and bilge discharging systems, fuel oil tank soundings, lubrication, and deck machinery maintenance." },
+            { id: 81, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Main Engine", aliases: ["M/E"], zh: "主機", def: "The primary propulsion engine driving the ship's propeller, placed directly under the First Engineer's responsibility." },
+            { id: 82, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Boiler", aliases: [], zh: "鍋爐", def: "Shipboard pressure vessel used to generate steam for heating and auxiliary systems, managed by the First Engineer." },
+            { id: 83, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Overhaul", aliases: [], zh: "大修（拆檢翻修）", def: "Thorough inspection, disassembly, repair, and restoration of ship machinery, normally executed in port unless an emergency exists." },
+            { id: 84, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Auxiliary Engine", aliases: ["Auxiliary Engines", "Auxiliary Machinery"], zh: "輔機（輔助機械）", def: "Secondary shipboard machinery supporting vessel operations—including generators, steering gears, refrigerators, and pumps—managed by the Second Engineer." },
+            { id: 85, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Purifier", aliases: [], zh: "淨油機（分油機）", def: "High-speed centrifugal equipment used in the engine room to separate water and solid impurities from fuel oil or lubricating oil." },
+            { id: 86, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Bunkering", aliases: [], zh: "加油作業（燃油補給）", def: "The operation of transferring fuel oil (bunkers) from a barge or shore facility into a ship's fuel tanks." },
+            { id: 87, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Bilge Discharging System", aliases: ["Bilge System"], zh: "艙底水排放系統", def: "The pumping and piping arrangement used to drain and safely discharge accumulated bilge water from the lowest spaces of a vessel." },
+            { id: 88, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Sounding", aliases: ["Tank Sounding", "Soundings"], zh: "測深（量艙）", def: "The procedure of measuring the height of water or oil inside a ship's ballast or fuel tank using a graduated tape lowered through a sounding pipe." },
+            { id: 89, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Sounding Tape", aliases: [], zh: "測深尺（量油尺）", def: "A graduated steel measuring tape with a weighted bob at its end lowered into a tank to determine liquid depth." },
+            { id: 90, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Sounding Pipe", aliases: [], zh: "測深管", def: "A vertical pipe extending from the deck to the bottom of a tank through which a sounding tape is lowered to measure liquid level." },
+            { id: 91, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Water Finder Paste", aliases: ["Oil Finder Paste", "Oil/Water Finder Paste", "Finder Paste"], zh: "試水膏／試油膏", def: "A chemical indicator paste applied to a sounding tape that changes color (e.g., turns red) upon contacting water or oil to mark the exact liquid surface height." },
+            { id: 92, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Datum Plate", aliases: [], zh: "基準板（零點撞擊板）", def: "A metal striker plate welded at the bottom of a tank directly beneath the sounding pipe, marking the zero (0) reference point for sounding height." },
+            { id: 93, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "No. 1 Oiler", aliases: ["No.1 Oiler", "Number 1 Oiler"], zh: "機匠長（領班加油員）", def: "The Chief Petty Officer in the engine department who supervises engine ratings (fitters, oilers, wipers) and assists marine engineers in maintenance and repair." },
+            { id: 94, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Fitter", aliases: ["Fitters"], zh: "機匠（銅匠／鉗工）", def: "A skilled engine department rating specialized in machinery overhaul, welding, and machining repair work." },
+            { id: 95, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Oiler", aliases: ["Oilers"], zh: "加油員（機工）", def: "An engine department rating responsible for engine and machinery lubrication, engine room cleaning, engine watch assistance, and general maintenance tasks." },
+            { id: 96, unit: "Unit 3", category: "Engine Department & Sounding 輪機部人員與測深作業", en: "Wiper", aliases: ["Wipers"], zh: "清潔工（抹油工）", def: "A junior engine department rating responsible for cleaning the engine room, assisting with lubrication, and supporting engineers in maintenance tasks." },
+
+            // ================= UNIT 3: Catering Department =================
+            { id: 97, unit: "Unit 3", category: "Catering Department 事務部", en: "Chief Cook", aliases: [], zh: "大廚（廚師長）", def: "The head of the catering department who plans and prepares every meal for all crew members onboard the vessel." },
+            { id: 98, unit: "Unit 3", category: "Catering Department 事務部", en: "Mess Boy", aliases: ["Steward", "Messman"], zh: "服務生（餐勤員）", def: "The catering department member who makes beds in officers' and engineers' cabins and prepares tables for each meal." },
+
+            // ================= UNIT 4: Navigation Instruments - Compasses =================
+            { id: 99, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Navigation", aliases: [], zh: "航海（航行）", def: "The art and duty of sailing a vessel safely and quickly from one port to another by ascertaining present position, speed, and direction." },
+            { id: 100, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Navigational Instruments", aliases: ["Navigation Instruments"], zh: "航海儀器（航儀）", def: "Specialized bridge tools and equipment used by mariners and pilots to ascertain a ship's position, course, and speed to reach a destination safely." },
+            { id: 101, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Magnetic Compass", aliases: ["Standard Magnetic Compass"], zh: "磁羅經", def: "An essential direction-indicating instrument working with the Earth's magnetic field, independent of any power supply, usually mounted on the ship's centerline on the monkey island." },
+            { id: 102, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Monkey Island", aliases: [], zh: "羅經甲板（猴島）", def: "The topmost open deck directly above the navigation bridge where the standard magnetic compass is typically installed along the ship's centerline." },
+            { id: 103, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Transmitting Magnetic Compass System", aliases: ["TMC", "Transmitting Magnetic Compass"], zh: "傳送式磁羅經系統", def: "A system that senses the angular position of a magnetic compass card in its binnacle to provide a digital heading display on the bridge panel." },
+            { id: 104, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Binnacle", aliases: [], zh: "羅經櫃（羅經座）", def: "A protective stand that shields the magnetic compass from harsh weather, prevents it from toppling during rolling and pitching, and houses compass correctors." },
+            { id: 105, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Flinders Bar", aliases: ["Flinder's Bar"], zh: "佛林德棒", def: "A vertical soft-iron corrector bar mounted on a binnacle to compensate for magnetic compass deviation caused by vertical soft iron in the ship's structure." },
+            { id: 106, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Quadrantal Spheres", aliases: ["Quadrantal Correctors", "Spheres"], zh: "象限球（校正鐵球）", def: "Two soft-iron spheres attached on opposite sides of a binnacle used to correct quadrantal magnetic deviation of the compass." },
+            { id: 107, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Heeling Magnet", aliases: ["Heeling Magnet Tube"], zh: "傾側磁棒", def: "A vertical permanent magnet housed in a central tube inside a binnacle to correct compass deviation caused when the ship heels or rolls." },
+            { id: 108, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Athwartship Magnets", aliases: ["Athwartship Magnet Tray", "Fore and Aft Magnets", "Fore-and-Aft Magnets"], zh: "橫向／縱向校正磁棒", def: "Permanent corrector magnets placed in horizontal trays (\"C\" athwartship and \"B\" fore-and-aft) inside a binnacle to eliminate semicircular magnetic deviation." },
+            { id: 109, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Gyro Compass", aliases: ["Gyrocompass"], zh: "電羅經（陀螺羅經）", def: "An electrically powered gyroscope-based instrument unaffected by external magnetic fields, used on ships to detect true north, steer, and record courses." },
+            { id: 110, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Master Compass", aliases: ["Master Gyro"], zh: "主羅經", def: "The primary central unit of a gyro compass system that discovers and maintains the true north reading with the help of a gyroscope." },
+            { id: 111, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Repeater Compass", aliases: ["Repeater Compasses", "Gyro Repeater"], zh: "複示器（副羅經）", def: "Display units that receive and indicate true direction electrically transmitted from the Master Compass, including one required on the steering platform." },
+            { id: 112, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Course Recorder", aliases: [], zh: "航向紀錄器", def: "A gyro compass component that makes a continuous graphical record of the ship's course and maneuvering on a moving strip of paper." },
+            { id: 113, unit: "Unit 4", category: "Navigation Instruments - Compasses 航海儀器與羅經", en: "Steaming Error", aliases: ["Course and Speed Error"], zh: "航速誤差（電羅經航行誤差）", def: "A gyro compass deflection caused by the ship's course, speed, and latitude (deflected West on Northerly courses and East on Southerly courses), corrected using GPS or speed inputs." },
+
+            // ================= UNIT 4: Radar, ARPA, Steering & Sensors =================
+            { id: 114, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Radar", aliases: [], zh: "雷達", def: "A mandatory aid to navigation using rotating antennas to detect, track, and position vessels, land, and floating obstacles to prevent collisions under COLREGs." },
+            { id: 115, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Officer on Watch", aliases: ["OOW", "Officer of the Watch"], zh: "當值航行員", def: "The qualified deck officer on duty on the bridge responsible for maintaining a safe navigational watch." },
+            { id: 116, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "COLREGs", aliases: ["COLREGS", "International Regulations for Preventing Collisions at Sea"], zh: "國際海上避碰規則", def: "International maritime rules governing right-of-way, steering, navigation lights, and safe conduct to prevent collisions between vessels at sea." },
+            { id: 117, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "S-Band Radar", aliases: ["10cm Radar", "3 GHz Radar", "S Band Radar"], zh: "S波段雷達（10公分雷達）", def: "A 10 cm (3 GHz) marine radar with greater range and superior ability to penetrate rain or fog, especially useful for long-range vessel and landfall detection." },
+            { id: 118, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "X-Band Radar", aliases: ["3cm Radar", "9 GHz Radar", "X Band Radar"], zh: "X波段雷達（3公分雷達）", def: "A higher-frequency 3 cm (9 GHz) marine radar providing sharper images and higher target resolution, preferred for coastal navigation and pilotage." },
+            { id: 119, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Plan Position Indicator", aliases: ["PPI"], zh: "平面位置顯示器（雷達螢幕）", def: "The circular radar display screen showing all targets and echoes present within the selected radar range relative to own ship." },
+            { id: 120, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Radar Watchkeeping", aliases: [], zh: "雷達當值（雷達守望）", def: "The practice of continuously monitoring the radar and plotting multiple range and bearing observations to assess target tracks and avoid close-quarter situations." },
+            { id: 121, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Parallel Indexing", aliases: ["PI", "Parallel Indexing Method", "Parallel Index Line"], zh: "平行指標線法", def: "A radar navigation technique that places a Parallel Index line at a fixed set distance from own ship and keeps it aligned on a conspicuous headland to maintain a safe planned track." },
+            { id: 122, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Automatic Radar Plotting Aid", aliases: ["ARPA"], zh: "自動雷達測繪輔助設備", def: "A computerized radar feature that automatically tracks radar contacts as vectors, displays past positions, and computes target course, speed, CPA, and TCPA for collision avoidance." },
+            { id: 123, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Past Position Display", aliases: ["Past Positions"], zh: "過去船位顯示（軌跡點）", def: "An ARPA and AIS display feature showing equally time-spaced dots marking the previous positions of tracked targets to indicate their movement trend." },
+            { id: 124, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Steering Control System", aliases: ["Steering Gear"], zh: "操舵控制系統（舵機系統）", def: "The shipboard system that conveys ordered rudder angle signals from the bridge and activates the steering gear to move the rudder to the desired angle." },
+            { id: 125, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Main Steering Gear", aliases: [], zh: "主舵機", def: "Primary steering equipment required by SOLAS Reg. 29 capable of moving the rudder from 35° one side to 35° the other (and 35° to 30° in ≤ 28 seconds) at deepest draught and maximum ahead service speed." },
+            { id: 126, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Auxiliary Steering Gear", aliases: [], zh: "輔助舵機", def: "Independent backup steering equipment required by SOLAS Reg. 29 capable of moving the rudder from 15° one side to 15° the other in ≤ 60 seconds at half maximum speed or 7 knots." },
+            { id: 127, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Autopilot", aliases: ["Heading Control System", "Track Control System"], zh: "自動操舵儀（自動駕駛儀）", def: "A steering control mode (mandatory for ships ≥ 10,000 GT) used to automatically maintain a ship's set heading or straight track to reduce bridge team workload without replacing the helmsman." },
+            { id: 128, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Helmsman", aliases: [], zh: "舵工（操舵手）", def: "The crew member who manually steers the vessel at the helm according to bridge orders; not replaced by an autopilot." },
+            { id: 129, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Speed Log", aliases: ["STW"], zh: "計程儀（測速儀）", def: "An indispensable electronic instrument onboard ships that measures the vessel's speed through water (surface velocity) and distance run." },
+            { id: 130, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Doppler Speed Log", aliases: ["Doppler Log", "SOG"], zh: "都卜勒計程儀", def: "An advanced speed log capable of measuring Speed Over Ground (SOG); comparing its reading with GPS or water speed enables calculation of sea currents." },
+            { id: 131, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Echo Sounder", aliases: [], zh: "回聲測深儀", def: "A navigational instrument that measures water depth beneath the ship's bottom by transmitting sound waves/pulses and timing the returning echo from the seabed." },
+            { id: 132, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Electronic Chart Display and Information System", aliases: ["ECDIS"], zh: "電子海圖顯示與資訊系統", def: "An IMO-compliant geographic information system displaying ENCs and integrating GPS, gyro, speed log, radar, AIS, and NAVTEX as a legal alternative to paper charts." },
+            { id: 133, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Electronic Navigational Chart", aliases: ["ENC", "ENCs"], zh: "電子航海圖", def: "Official digital nautical chart database issued by hydrographic authorities for display and route monitoring on an ECDIS." },
+            { id: 134, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Safety Contour", aliases: [], zh: "安全等深線", def: "A designated depth boundary set in ECDIS around the ship that automatically triggers alerts if the vessel attempts to enter shallow water or cross prohibited areas." },
+            { id: 135, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Automatic Identification System", aliases: ["AIS"], zh: "船舶自動識別系統", def: "An automatic tracking system using VHF transceivers (mandatory for international ships ≥ 300 GT and all passenger ships) that exchanges vessel identity, position, course, and speed with other ships, VTS, and satellites." },
+            { id: 136, unit: "Unit 4", category: "Navigation Instruments - Radar, ARPA, Steering & Sensors 雷達、操舵與電子航儀", en: "Global Positioning System", aliases: ["GPS", "GPS Receiver"], zh: "全球定位系統（接收機）", def: "A satellite-based radio navigation system providing geolocation and time information anywhere on Earth with an unobstructed line of sight to four or more satellites." },
+
+            // ================= UNIT 4: Route Planning & Ocean Navigation =================
+            { id: 137, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Route Planning", aliases: [], zh: "航路計畫", def: "The process carried out by the Second Officer and approved by the Master to plan safe berth-to-berth tracks across ocean, coastal, and pilotage waters before sailing." },
+            { id: 138, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Estimated Time of Arrival", aliases: ["ETA"], zh: "預計抵達時間", def: "The predicted time at which a ship is expected to arrive at a specific passage, pilot station, or port of destination." },
+            { id: 139, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Waypoint", aliases: ["WPT", "Course Alteration Point"], zh: "航路點（轉向點）", def: "A planned geographic coordinate along a route where a vessel alters course or executes a scheduled operational action." },
+            { id: 140, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Wheel Over Position", aliases: ["WOP", "Wheel Over Point"], zh: "用舵點（轉向用舵位置）", def: "The specific charted point prior to a waypoint where rudder is applied so the vessel turns smoothly onto the next leg along its planned turn radius." },
+            { id: 141, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Turn Radius", aliases: [], zh: "迴轉半徑", def: "The planned curved radius followed by a ship when altering from an initial course to the next course." },
+            { id: 142, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Off-Track Margin", aliases: ["Maximum Allowable Off-Track Margin", "Cross-Track Limit", "XTD"], zh: "最大允許偏航限度", def: "The maximum permissible lateral deviation distance from the planned track specified for each leg of a route plan." },
+            { id: 143, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Great Circle Route", aliases: ["Great Circle", "Great Circle Track"], zh: "大圈航路", def: "The shortest navigable distance between two points on the Earth's spherical surface, appearing as a straight line on a gnomonic chart and a curve on a Mercator chart." },
+            { id: 144, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Composite Great Circle Route", aliases: ["Composite Great Circle"], zh: "混合大圈航路", def: "An ocean routing method combining segments of great circle tracks with a limiting parallel of latitude to avoid high-latitude ice or extreme weather." },
+            { id: 145, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Rhumb Line", aliases: ["Rhumb Line Route", "Loxodrome"], zh: "恆向線", def: "A navigational track that crosses all meridians at a constant angle (constant true course), appearing as a straight line on a Mercator chart." },
+            { id: 146, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Routeing Chart", aliases: ["Routeing Charts", "Routing Chart", "Routing Charts"], zh: "航路設計圖（大洋航路圖）", def: "Small-scale ocean planning charts displaying major port routes and distances, ocean currents, ice limits, load lines, wind roses, and monthly weather conditions." },
+            { id: 147, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Gnomonic Projection Chart", aliases: ["Gnomonic Projection", "Gnomonic Chart"], zh: "心射切面投影海圖（大圈海圖）", def: "An ocean chart projection on which any great circle track appears as a straight line, specifically used for plotting great circle routes." },
+            { id: 148, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Mercator Projection", aliases: ["Mercator Projection Chart", "Mercator Chart"], zh: "麥卡托投影海圖", def: "Standard nautical chart projection where meridians are parallel and rhumb lines plot as straight lines while great circles appear curved." },
+            { id: 149, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Load Line Zone Chart", aliases: ["Load Line Chart"], zh: "載重線區域圖", def: "A global chart defining Tropical, Summer, and Winter seasonal zones and areas to ensure vessels comply with international Load Line (LL) Rules (TF, F, T, S, W, WNA)." },
+            { id: 150, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Pilotage Exemption Certificate", aliases: ["PEC"], zh: "引水豁免證書", def: "An official certificate permitting a qualified Master to navigate within designated pilotage waters without a local pilot, though a passage plan is still required." },
+            { id: 151, unit: "Unit 4", category: "Route Planning & Ocean Navigation 航路計畫與大洋航行", en: "Piracy", aliases: [], zh: "海盜行為", def: "Armed maritime robbery or attacks against ships (e.g., historically reported in the Malacca Strait), considered in route planning so masters transit high-risk areas in daylight." },
+
+            // ================= UNIT 4: Position Finding, Coastal & Celestial Navigation =================
+            { id: 152, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Dead Reckoning", aliases: ["DR"], zh: "推算船位", def: "A basic position-finding technique determining an approximate ship position solely from the last established position, course steered, and speed through water (plotted as a small semi-circle with a dot)." },
+            { id: 153, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Estimated Position", aliases: ["EP"], zh: "估計船位", def: "An approximate position more accurate than DR, derived by adjusting the DR position for the estimated effects of wind, currents, and tidal streams (plotted as a dot inside a small square or triangle)." },
+            { id: 154, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Fix", aliases: ["Fix Position", "Fixed Position"], zh: "定位（實測船位）", def: "The most accurate ship position available to navigators, obtained by plotting the intersection of two or more simultaneous lines of position on a chart." },
+            { id: 155, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Running Fix", aliases: ["R Fix"], zh: "航進定位（移線定位）", def: "A position obtained when only one LOP can be taken at a time (e.g., low visibility), by advancing an earlier LOP along the ship's run to intersect a later LOP (optimal spread 90°)." },
+            { id: 156, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Position Line", aliases: ["Line of Position", "LOP", "Position Lines"], zh: "船位線", def: "Any straight or curved line drawn on a nautical chart along which the ship's position is known to lie at a given time." },
+            { id: 157, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Cocked Hat", aliases: [], zh: "誤差三角形", def: "The small triangle formed on a chart when three observed lines of position fail to intersect at a single exact point." },
+            { id: 158, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Azimuth Circle", aliases: [], zh: "方位圈", def: "A compass-mounted sighting instrument used with a magnetic or gyro compass to measure the bearing of a lighthouse or other conspicuous object." },
+            { id: 159, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Coastal Navigation", aliases: [], zh: "沿岸航行", def: "Navigating a vessel along a coastline by regularly observing compass bearings of conspicuous landmarks, radar ranges, and soundings." },
+            { id: 160, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Conspicuous Object", aliases: ["Conspicuous Objects", "Landmark", "Landmarks"], zh: "顯著目標（明顯陸標）", def: "Prominent, easily recognizable charted features (such as lighthouses, towers, headlands, or stacks) used as the best landmarks for coastal position fixing." },
+            { id: 161, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Celestial Navigation", aliases: [], zh: "天文航海", def: "The technique of determining a vessel's position out of sight of land by observing celestial bodies such as the sun, moon, planets, and stars." },
+            { id: 162, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Sextant", aliases: [], zh: "六分儀", def: "A precision handheld optical instrument used in celestial navigation to measure the altitude angle of a celestial body above the sea horizon." },
+            { id: 163, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Geographical Position", aliases: ["GP"], zh: "天體地理位置", def: "The point on the Earth's surface directly beneath a celestial body at a specific moment, acting as the center of a circle of equal altitude." },
+            { id: 164, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Circle of Equal Altitude", aliases: [], zh: "等高度圈", def: "A circle drawn on the Earth's surface centered on a celestial body's Geographical Position (GP) along which the body's observed altitude is identical; on a chart it approximates a straight Position Line." },
+            { id: 165, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Sight Reduction Tables", aliases: [], zh: "天體觀測解算表", def: "Navigational tables used with the Geographical Position (GP) and Estimated Position (EP) to obtain a celestial body's calculated altitude and Azimuth angle." },
+            { id: 166, unit: "Unit 4", category: "Position Finding, Coastal & Celestial Navigation 基本定位、沿岸與天文航海", en: "Azimuth", aliases: ["Azimuth Angle"], zh: "真方位角（天體方位）", def: "The angle measured clockwise from True North from the observer's Estimated Position (EP) toward the celestial body's Geographical Position (GP), drawn radially so the celestial Position Line is plotted at 90° to it." }
+        ];
+
+        // =========================================================================
+        // 2. STATE & LOCALSTORAGE PERSISTENCE
+        // =========================================================================
+        const STORAGE_KEY = 'maritime_u3_u4_wrong_ids_v1';
+        let wrongIds = new Set(loadWrongIds());
+        let deck = [];
+        let currentIndex = 0;
+        let roundResults = []; // { item, userAns, isCorrect }
+        let streak = 0;
+        let isResolved = false;
+
+        function loadWrongIds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveWrongIds() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...wrongIds]));
+            } catch (e) {}
+            updateStatsUI();
+        }
+
+        // =========================================================================
+        // 3. UTILITIES: TOAST, FISHER-YATES SHUFFLE, SMART NORMALIZATION
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        // Fisher-Yates unbiased shuffle
+        function fisherYatesShuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // Smart fault-tolerant normalization (case, hyphens, punctuation, US/UK spellings)
+        function normalizeAnswer(str) {
+            let s = str.toLowerCase()
+                .replace(/[’']/g, '')
+                .replace(/[-/.,()&]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            // Standardize UK/US maritime spelling variants
+            const replacements = [
+                [/\bdraught\b/g, 'draft'],
+                [/\bmanoeuvring\b/g, 'maneuvering'],
+                [/\bmanoeuvre\b/g, 'maneuver'],
+                [/\brouteing\b/g, 'routing'],
+                [/\blabour\b/g, 'labor'],
+                [/\bcatalogue\b/g, 'catalog'],
+                [/\bharbour\b/g, 'harbor']
+            ];
+            for (const [regex, rep] of replacements) {
+                s = s.replace(regex, rep);
+            }
+            return s;
+        }
+
+        function isAnswerMatch(userInput, item) {
+            const normUser = normalizeAnswer(userInput);
+            if (!normUser) return false;
+
+            const candidates = [item.en, ...(item.aliases || [])].map(normalizeAnswer);
+
+            for (const cand of candidates) {
+                if (normUser === cand) return true;
+                // Singular / plural tolerance (trailing s/es)
+                if (normUser + 's' === cand || cand + 's' === normUser) return true;
+                if (normUser + 'es' === cand || cand + 'es' === normUser) return true;
+                // Ignore spaces for compact abbreviations like C/O -> co, 2/O -> 2o
+                if (normUser.replace(/\s+/g, '') === cand.replace(/\s+/g, '')) return true;
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 4. TAB SWITCHING
+        // =========================================================================
+        function switchTab(tab) {
+            const isQuiz = tab === 'quiz';
+            document.getElementById('quizSection').classList.toggle('hidden', !isQuiz);
+            document.getElementById('glossarySection').classList.toggle('hidden', isQuiz);
+
+            document.getElementById('tabQuizBtn').className = isQuiz
+                ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-[#0284c7] text-white shadow transition'
+                : 'px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-white/10 transition';
+
+            document.getElementById('tabGlossaryBtn').className = !isQuiz
+                ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-[#0284c7] text-white shadow transition'
+                : 'px-4 py-2 rounded-lg text-sm font-semibold text-sky-100 hover:bg-white/10 transition';
+
+            if (!isQuiz) renderGlossary();
+        }
+
+        // =========================================================================
+        // 5. QUIZ ENGINE
+        // =========================================================================
+        function getFilteredPool() {
+            const scope = document.getElementById('quizScope').value;
+            if (scope === 'all') return VOCAB_DB;
+            if (scope === 'Unit 3') return VOCAB_DB.filter(x => x.unit === 'Unit 3');
+            if (scope === 'Unit 4') return VOCAB_DB.filter(x => x.unit === 'Unit 4');
+            if (scope === 'wrong') return VOCAB_DB.filter(x => wrongIds.has(x.id));
+            if (scope.startsWith('cat:')) {
+                const catName = scope.slice(4);
+                return VOCAB_DB.filter(x => x.category === catName);
+            }
+            return VOCAB_DB;
+        }
+
+        function startNewRound(customPool = null) {
+            const pool = customPool || getFilteredPool();
+            const countVal = document.getElementById('quizCount').value;
+
+            document.getElementById('summaryCard').classList.add('hidden');
+
+            if (pool.length === 0) {
+                document.getElementById('quizCard').classList.add('hidden');
+                document.getElementById('emptyWrongState').classList.remove('hidden');
+                deck = [];
+                updateStatsUI();
+                return;
+            }
+
+            document.getElementById('emptyWrongState').classList.add('hidden');
+            document.getElementById('quizCard').classList.remove('hidden');
+
+            let shuffled = fisherYatesShuffle(pool);
+            if (!customPool && countVal !== 'all') {
+                const limit = parseInt(countVal, 10);
+                shuffled = shuffled.slice(0, Math.min(limit, shuffled.length));
+            }
+
+            deck = shuffled;
+            currentIndex = 0;
+            roundResults = [];
+            streak = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const item = deck[currentIndex];
+            isResolved = false;
+
+            document.getElementById('qUnitBadge').textContent = item.unit;
+            document.getElementById('qCatBadge').textContent = item.category;
+            document.getElementById('qIdBadge').textContent = `#${String(item.id).padStart(3, '0')}`;
+            document.getElementById('qDefText').textContent = item.def;
+
+            // Reset Hints
+            document.getElementById('hintsBox').classList.add('hidden');
+            document.getElementById('hint1Row').classList.add('hidden');
+            document.getElementById('hint2Row').classList.add('hidden');
+
+            // Reset Input & Feedback
+            const input = document.getElementById('answerInput');
+            input.value = '';
+            input.disabled = false;
+            input.className = 'flex-1 bg-white border-2 border-slate-300 focus:border-[#0284c7] focus:ring-2 focus:ring-sky-500/20 rounded-xl px-4 py-3.5 text-base font-medium text-[#0b2545] placeholder-slate-400 transition';
+            input.focus();
+
+            document.getElementById('submitBtn').textContent = '提交答案';
+            document.getElementById('feedbackBox').classList.add('hidden');
+            updateStatsUI();
+        }
+
+        function showHint1() {
+            if (!deck.length) return;
+            const item = deck[currentIndex];
+            const masked = item.en.split(' ').map(word => {
+                if (word.length <= 1) return word;
+                return word[0] + word.slice(1).replace(/[A-Za-z0-9]/g, '_');
+            }).join('   ');
+
+            document.getElementById('hint1Text').textContent = masked;
+            document.getElementById('hintsBox').classList.remove('hidden');
+            document.getElementById('hint1Row').classList.remove('hidden');
+            document.getElementById('answerInput').focus();
+        }
+
+        function showHint2() {
+            if (!deck.length) return;
+            const item = deck[currentIndex];
+            document.getElementById('hint2Text').textContent = item.zh;
+            document.getElementById('hintsBox').classList.remove('hidden');
+            document.getElementById('hint2Row').classList.remove('hidden');
+            document.getElementById('answerInput').focus();
+        }
+
+        function handleSubmitOrNext() {
+            if (!deck.length) return;
+            if (isResolved) {
+                nextQuestion();
+                return;
+            }
+            const input = document.getElementById('answerInput');
+            const userAns = input.value.trim();
+            if (!userAns) {
+                showToast('請先輸入英文專業詞彙，或點擊「不知道 / 顯示答案」。');
+                input.focus();
+                return;
+            }
+            evaluateAnswer(userAns, false);
+        }
+
+        function revealAnswer() {
+            if (!deck.length || isResolved) return;
+            const input = document.getElementById('answerInput');
+            evaluateAnswer(input.value.trim() || '(未作答)', true);
+        }
+
+        function evaluateAnswer(userAns, gaveUp) {
+            const item = deck[currentIndex];
+            const correct = !gaveUp && isAnswerMatch(userAns, item);
+            isResolved = true;
+
+            roundResults.push({ item, userAns, isCorrect: correct });
+
+            const input = document.getElementById('answerInput');
+            const fbBox = document.getElementById('feedbackBox');
+            const fbStatus = document.getElementById('fbStatus');
+
+            if (correct) {
+                streak++;
+                input.className = 'flex-1 bg-emerald-50 border-2 border-emerald-500 rounded-xl px-4 py-3.5 text-base font-bold text-emerald-800 transition';
+                fbBox.className = 'rounded-xl p-5 border-2 bg-emerald-50 border-emerald-300';
+                fbStatus.className = 'text-base font-extrabold text-emerald-700';
+                fbStatus.textContent = '✅ 答對了！(Correct)';
+            } else {
+                streak = 0;
+                wrongIds.add(item.id);
+                saveWrongIds();
+                input.className = 'flex-1 bg-rose-50 border-2 border-rose-400 rounded-xl px-4 py-3.5 text-base font-bold text-rose-800 transition';
+                fbBox.className = 'rounded-xl p-5 border-2 bg-rose-50 border-rose-300';
+                fbStatus.className = 'text-base font-extrabold text-rose-700';
+                fbStatus.textContent = gaveUp ? '💡 已揭曉答案（已加入錯題本）' : '❌ 答案不正確（已自動加入錯題本）';
+            }
+
+            document.getElementById('fbEn').textContent = item.en;
+            document.getElementById('fbAliases').textContent = item.aliases.length ? `（縮寫/別稱：${item.aliases.join(', ')}）` : '';
+            document.getElementById('fbZh').textContent = item.zh;
+            fbBox.classList.remove('hidden');
+
+            document.getElementById('submitBtn').textContent = currentIndex === deck.length - 1 ? '查看本輪結果' : '下一題 →';
+            updateStatsUI();
+        }
+
+        function nextQuestion() {
+            if (currentIndex < deck.length - 1) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                showRoundSummary();
+            }
+        }
+
+        function showRoundSummary() {
+            document.getElementById('quizCard').classList.add('hidden');
+            document.getElementById('summaryCard').classList.remove('hidden');
+
+            const total = roundResults.length;
+            const correctCount = roundResults.filter(r => r.isCorrect).length;
+            const acc = total ? Math.round((correctCount / total) * 100) : 0;
+            const roundWrongs = roundResults.filter(r => !r.isCorrect);
+
+            document.getElementById('sumTotal').textContent = total;
+            document.getElementById('sumCorrect').textContent = correctCount;
+            document.getElementById('sumAcc').textContent = `${acc}%`;
+            document.getElementById('summarySub').textContent = `您在本輪答對 ${correctCount} / ${total} 題，正確率 ${acc}%。`;
+
+            const retryBtn = document.getElementById('retryWrongBtn');
+            retryBtn.classList.toggle('hidden', roundWrongs.length === 0);
+
+            document.getElementById('summaryList').innerHTML = roundResults.map((r, idx) => `
+                <div class="p-3.5 rounded-xl border ${r.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold">${r.isCorrect ? '✅' : '❌'} ${idx + 1}. ${r.item.en}</span>
+                            <span class="text-xs font-semibold text-[#134074]">（${r.item.zh}）</span>
+                        </div>
+                        <div class="text-xs text-slate-600">${r.item.def}</div>
+                    </div>
+                    <div class="text-xs shrink-0 sm:text-right">
+                        <span class="text-slate-500">您的作答：</span>
+                        <span class="font-bold ${r.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.userAns)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function retryRoundWrongs() {
+            const wrongItems = roundResults.filter(r => !r.isCorrect).map(r => r.item);
+            if (wrongItems.length === 0) return;
+            startNewRound(wrongItems);
+        }
+
+        function clearWrongBook() {
+            if (wrongIds.size === 0) {
+                showToast('錯題本目前已經是空的。');
+                return;
+            }
+            wrongIds.clear();
+            saveWrongIds();
+            showToast('已清空錯題本紀錄！');
+            if (document.getElementById('quizScope').value === 'wrong') {
+                startNewRound();
+            }
+        }
+
+        function updateStatsUI() {
+            const total = deck.length;
+            const answered = roundResults.length;
+            const correctCount = roundResults.filter(r => r.isCorrect).length;
+            const acc = answered ? Math.round((correctCount / answered) * 100) : 0;
+            const pct = total ? Math.round(((currentIndex + (isResolved ? 1 : 0)) / total) * 100) : 0;
+
+            document.getElementById('statProgress').textContent = total ? `${Math.min(currentIndex + 1, total)} / ${total}` : '0 / 0';
+            document.getElementById('statAccuracy').textContent = `${acc}%`;
+            document.getElementById('statStreak').textContent = `🔥 ${streak}`;
+            document.getElementById('statWrongCount').textContent = `${wrongIds.size} 題`;
+            document.getElementById('quizProgressBar').style.width = `${pct}%`;
+        }
+
+        // =========================================================================
+        // 6. FULL GLOSSARY & CSV EXPORT
+        // =========================================================================
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderGlossary() {
+            const q = document.getElementById('glossarySearch').value.trim().toLowerCase();
+            const filter = document.getElementById('glossaryFilter').value;
+            const maskEn = document.getElementById('maskEnToggle').checked;
+            const maskZh = document.getElementById('maskZhToggle').checked;
+
+            const filtered = VOCAB_DB.filter(item => {
+                if (filter === 'Unit 3' && item.unit !== 'Unit 3') return false;
+                if (filter === 'Unit 4' && item.unit !== 'Unit 4') return false;
+                if (filter.startsWith('cat:') && item.category !== filter.slice(4)) return false;
+                if (!q) return true;
+                return item.en.toLowerCase().includes(q) ||
+                       item.zh.toLowerCase().includes(q) ||
+                       item.def.toLowerCase().includes(q) ||
+                       item.category.toLowerCase().includes(q) ||
+                       item.aliases.some(a => a.toLowerCase().includes(q));
+            });
+
+            document.getElementById('glossaryCount').textContent = `顯示 ${filtered.length} / ${VOCAB_DB.length} 筆詞彙`;
+
+            const tbody = document.getElementById('glossaryBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">找不到符合條件的專業詞彙。</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-sky-50/50 transition">
+                    <td class="py-3 px-3 text-center font-mono text-xs text-slate-400 align-top">${String(item.id).padStart(3, '0')}</td>
+                    <td class="py-3 px-3 align-top">
+                        <span class="inline-block px-2 py-0.5 rounded text-xs font-bold ${item.unit === 'Unit 3' ? 'bg-[#0b2545] text-white' : 'bg-[#0284c7] text-white'}">${item.unit}</span>
+                        <div class="text-xs text-slate-500 mt-1 leading-snug">${escapeHtml(item.category)}</div>
+                    </td>
+                    <td class="py-3 px-3 align-top">
+                        <div onclick="this.classList.toggle('revealed')" class="font-bold text-[#0b2545] ${maskEn ? 'mask-blur px-1.5 py-0.5 inline-block' : ''}">${escapeHtml(item.en)}</div>
+                        ${item.aliases.length ? `<div onclick="this.classList.toggle('revealed')" class="text-xs text-slate-500 mt-1 ${maskEn ? 'mask-blur px-1.5 py-0.5 inline-block' : ''}">縮寫/別稱: ${escapeHtml(item.aliases.join(', '))}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-3 align-top">
+                        <span onclick="this.classList.toggle('revealed')" class="font-semibold text-[#134074] ${maskZh ? 'mask-blur px-1.5 py-0.5 inline-block' : ''}">${escapeHtml(item.zh)}</span>
+                    </td>
+                    <td class="py-3 px-3 align-top text-slate-700 leading-relaxed">${escapeHtml(item.def)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportCSV() {
+            const headers = ['編號', '單元', '主題分類', '英文詞彙', '常用縮寫/別稱', '中文名稱', '英文定義'];
+            const rows = VOCAB_DB.map(item => [
+                item.id,
+                item.unit,
+                item.category,
+                item.en,
+                item.aliases.join('; '),
+                item.zh,
+                item.def
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            // Add UTF-8 BOM so Microsoft Excel displays Traditional Chinese properly
+            const csvContent = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Maritime_English_Unit3_Unit4_166_Terms.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已匯出全部 166 筆專業詞彙 CSV 檔案！');
+        }
+
+        // =========================================================================
+        // 7. KEYBOARD SHORTCUTS & INITIALIZATION
+        // =========================================================================
+        document.getElementById('answerInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSubmitOrNext();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            startNewRound();
+        });
+    </script>
+</body>
+</html>
